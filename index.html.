@@ -1,0 +1,264 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173b2b">
+<title>CalculaObra</title>
+<style>
+:root{--green:#173b2b;--lime:#d8efb0;--bg:#f3f5f1;--card:#fff;--muted:#66736a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#17231b}
+header{background:var(--green);color:white;padding:22px 18px 18px}
+header h1{margin:0;font-size:26px}
+header p{margin:5px 0 0;color:#dce9df;font-size:14px}
+main{max-width:720px;margin:auto;padding:16px}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:14px}
+button,.tab{border:0;border-radius:12px;padding:13px;background:#e4eae2;color:#20372a;font-weight:650;font-size:15px}
+.tab.active,button.primary{background:var(--green);color:white}
+.card{background:var(--card);border-radius:16px;padding:17px;margin:12px 0;box-shadow:0 2px 10px #1c35200c}
+h2{font-size:20px;margin:0 0 12px}
+.field{margin:11px 0}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5cc;border-radius:10px;font-size:16px;background:white;color:#17231b}
+.result{background:#edf5e8;border-radius:12px;padding:14px;margin-top:14px}
+.result strong{display:block;font-size:25px;color:var(--green);margin-top:3px}
+.note{font-size:12px;line-height:1.5;color:var(--muted)}
+.hidden{display:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+footer{text-align:center;padding:15px;color:var(--muted);font-size:12px}
+@media print{body{background:#fff}header{background:#173b2b!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.tabs,button{display:none!important}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}.hidden{display:none!important}main{max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<header>
+<h1>🏗️ CalculaObra</h1>
+<p>Calculadora prática de materiais de construção</p>
+</header>
+<main>
+<div class="tabs">
+<button class="tab active" data-tab="parede">🧱 Parede</button>
+<button class="tab" data-tab="concreto">🪨 Concreto</button>
+<button class="tab" data-tab="piso">▦ Piso</button>
+<button class="tab" data-tab="telhado">🏠 Telhado</button>
+<button class="tab" data-tab="reboco">🪣 Reboco</button>
+<button class="tab" data-tab="lojas">📍 Lojas próximas</button>
+</div>
+
+<section id="parede" class="card">
+<h2>Calcular parede</h2>
+<div class="row">
+<div class="field"><label>Comprimento (m)</label><input id="pw" type="number" min="0" step=".01"></div>
+<div class="field"><label>Altura (m)</label><input id="ph" type="number" min="0" step=".01"></div>
+</div>
+<div class="field"><label>Área de portas/janelas a descontar (m²)</label><input id="pab" type="number" min="0" step=".01"></div>
+<div class="field"><label>Consumo de blocos por m²</label><input id="pcons" type="number" min="0" step=".1" value="25"></div>
+<div class="field"><label>Perda adicional (%)</label><input id="pper" type="number" min="0" step=".1" value="10"></div>
+<div class="result">Área líquida da parede<strong id="parea">0,00 m²</strong>Blocos estimados<strong id="pblocks">0 unidades</strong></div>
+</section>
+
+<section id="concreto" class="card hidden">
+<h2>Volume de concreto</h2>
+<div class="row">
+<div class="field"><label>Comprimento (m)</label><input id="cl" type="number" min="0" step=".01"></div>
+<div class="field"><label>Largura (m)</label><input id="cw" type="number" min="0" step=".01"></div>
+</div>
+<div class="field"><label>Espessura/altura (m)</label><input id="ch" type="number" min="0" step=".01"></div>
+<div class="field"><label>Traço de referência (cimento : areia : brita)</label>
+<select id="cmix">
+<option value="1,2,3">1 : 2 : 3 — referência geral</option>
+<option value="1,2,4">1 : 2 : 4 — referência geral</option>
+</select>
+</div>
+<div class="result">
+Volume total de concreto<strong id="cvol">0,00 m³</strong>
+Cimento estimado<strong id="ccement">0 sacos de 50 kg</strong>
+Areia estimada<strong id="csand">0,00 m³</strong>
+Brita estimada<strong id="cgravel">0,00 m³</strong>
+</div>
+<p class="note">Estimativa aproximada pelo traço selecionado, usando fator de volume seco de 1,54 e saco de cimento de 50 kg. O consumo real varia com umidade, granulometria e compactação. Este cálculo não determina resistência nem substitui o traço especificado por engenheiro. Para elementos estruturais, use o traço definido no projeto.</p>
+</section>
+
+<section id="piso" class="card hidden">
+<h2>Calcular piso</h2>
+<div class="row">
+<div class="field"><label>Comprimento do ambiente (m)</label><input id="fl" type="number" min="0" step=".01"></div>
+<div class="field"><label>Largura do ambiente (m)</label><input id="fw" type="number" min="0" step=".01"></div>
+</div>
+<div class="row">
+<div class="field"><label>Comprimento da peça (cm)</label><input id="ftl" type="number" min="0" step=".1"></div>
+<div class="field"><label>Largura da peça (cm)</label><input id="ftw" type="number" min="0" step=".1"></div>
+</div>
+<div class="field"><label>Perda de peças (%)</label><input id="fper" type="number" min="0" step=".1" value="10"></div>
+<div class="field"><label>Peças por caixa</label><input id="fbox" type="number" min="0" step="1" value="4"></div>
+<div class="result">
+Área do ambiente<strong id="farea">0,00 m²</strong>
+Peças estimadas<strong id="fqty">0 unidades</strong>
+Caixas estimadas<strong id="fboxes">0 caixas</strong>
+</div>
+<p class="note">A quantidade de peças considera a perda informada. A quantidade de caixas é arredondada para cima.</p>
+</section>
+
+<section id="telhado" class="card hidden">
+<h2>Estimativa inicial de telhas</h2>
+<div class="row">
+<div class="field"><label>Comprimento do telhado (m)</label><input id="rl" type="number" min="0" step=".01"></div>
+<div class="field"><label>Largura inclinada de cada água (m)</label><input id="rw" type="number" min="0" step=".01"></div>
+</div>
+<div class="field"><label>Quantidade de águas</label>
+<select id="rwaters"><option value="1">1 água</option><option value="2">2 águas</option></select>
+</div>
+<div class="field"><label>Telhas por m²</label><input id="rcons" type="number" min="0" step=".1" value="10"></div>
+<div class="field"><label>Perda adicional (%)</label><input id="rper" type="number" min="0" step=".1" value="10"></div>
+<div class="result">Área estimada<strong id="rarea">0,00 m²</strong>Telhas estimadas<strong id="rqty">0 unidades</strong></div>
+<p class="note">Informe a largura medida sobre a inclinação. Este módulo estima telhas; não dimensiona caibros, terças, vigas ou ligações. A estrutura deve ser dimensionada por profissional habilitado.</p>
+</section>
+
+<section id="reboco" class="card hidden">
+<h2>Reboco — traço de massa batida</h2>
+<p class="note">Traço base: 3 carrinhos de areia média + 1 saco de cimento de 50 kg + uma liga escolhida pelo cliente.</p>
+<div class="row">
+<div class="field"><label>Comprimento total das paredes (m)</label><input id="pl" type="number" min="0" step=".01"></div>
+<div class="field"><label>Altura das paredes (m)</label><input id="phg" type="number" min="0" step=".01"></div>
+</div>
+<div class="field"><label>Área de portas e janelas a descontar (m²)</label><input id="popen" type="number" min="0" step=".01"></div>
+<div class="field"><label>Carrinhos de areia média por batida</label><input id="pcoarse" type="number" min="0" step=".1" value="3"></div>
+<div class="field"><label>Liga escolhida pelo cliente</label>
+<select id="pbinder">
+<option value="Cal hidratada">Cal hidratada</option>
+<option value="Filito">Filito</option>
+<option value="Aditivo">Aditivo</option>
+</select>
+</div>
+<div class="field"><label>Capacidade do carrinho (litros)</label><input id="pbarrow" type="number" min="1" step="1" value="60"></div>
+<div class="row">
+<div class="field"><label>Espessura do reboco (cm)</label><input id="pthick" type="number" min=".1" step=".1" value="2"></div>
+<div class="field"><label>Perda estimada (%)</label><input id="pper2" type="number" min="0" step="1" value="15"></div>
+</div>
+<div class="result">
+Área líquida de reboco<strong id="parea2">0,00 m²</strong>
+Volume aproximado de massa por batida<strong id="pyield">0 litros</strong>
+Rendimento estimado por batida<strong id="pcoverage">0 m²</strong>
+Batidas necessárias<strong id="pbatches">0 batidas</strong>
+Cimento estimado<strong id="pmortar">0 sacos de 50 kg</strong>
+Areia média<strong id="pmedium">0,00 m³</strong>
+Liga escolhida<strong id="pbinderresult">Cal hidratada</strong>
+</div>
+<p class="note">Estimativa preliminar, não é rendimento garantido. Siga a orientação do fabricante para cal hidratada, filito ou aditivo. Faça uma batida-teste e ajuste o rendimento observado antes de comprar todo o material.</p>
+</section>
+
+<section id="lojas" class="card hidden">
+<h2>Encontrar lojas de material de construção</h2>
+<p>Encontre depósitos e lojas próximos usando o Google Maps. Sua localização só será acessada quando você tocar no botão e autorizar.</p>
+<button class="primary" type="button" onclick="findNearbyStores()">📍 Usar minha localização</button>
+<div class="field"><label>Ou informe sua cidade/bairro</label><input id="storePlace" type="text" placeholder="Ex.: Linhares, ES"></div>
+<button type="button" onclick="searchStoresByPlace()">Buscar por cidade ou bairro</button>
+<p id="storeStatus" class="note" aria-live="polite">O mapa exibirá as lojas e seus endereços.</p>
+</section>
+
+<footer>CalculaObra • Confira medidas e especificações antes de comprar materiais.</footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const n=id=>Math.max(0,parseFloat($(id)?.value)||0);
+const fmt=x=>x.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+ document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==b.dataset.tab));
+}));
+
+function calc(){
+ let wall=Math.max(0,n('pw')*n('ph')-n('pab'));
+ $('parea').textContent=fmt(wall)+' m²';
+ $('pblocks').textContent=Math.ceil(wall*n('pcons')*(1+n('pper')/100)).toLocaleString('pt-BR')+' unidades';
+
+ let concreteVolume=n('cl')*n('cw')*n('ch');
+ $('cvol').textContent=fmt(concreteVolume)+' m³';
+ let mix=($('cmix').value).split(',').map(Number);
+ let mixTotal=mix.reduce((a,b)=>a+b,0);
+ let dryVolume=concreteVolume*1.54;
+ let cementBags=mixTotal>0?Math.ceil((dryVolume*mix[0]/mixTotal*1000)/35):0;
+ let sandVolume=mixTotal>0?dryVolume*mix[1]/mixTotal:0;
+ let gravelVolume=mixTotal>0?dryVolume*mix[2]/mixTotal:0;
+ $('ccement').textContent=cementBags.toLocaleString('pt-BR')+' sacos de 50 kg';
+ $('csand').textContent=fmt(sandVolume)+' m³';
+ $('cgravel').textContent=fmt(gravelVolume)+' m³';
+
+ let fa=n('fl')*n('fw');
+ let tileArea=(n('ftl')/100)*(n('ftw')/100);
+ let waste=1+n('fper')/100;
+ let pieces=tileArea>0?Math.ceil(fa*waste/tileArea):0;
+ let boxes=n('fbox')>0?Math.ceil(pieces/n('fbox')):0;
+ $('farea').textContent=fmt(fa)+' m²';
+ $('fqty').textContent=pieces.toLocaleString('pt-BR')+' unidades';
+ $('fboxes').textContent=n('fbox')>0?boxes.toLocaleString('pt-BR')+' caixas':'Não informado';
+
+ let roofArea=n('rl')*n('rw')*n('rwaters');
+ let roofTiles=Math.ceil(roofArea*n('rcons')*(1+n('rper')/100));
+ $('rarea').textContent=fmt(roofArea)+' m²';
+ $('rqty').textContent=roofTiles.toLocaleString('pt-BR')+' unidades';
+
+ let plasterArea=Math.max(0,n('pl')*n('phg')-n('popen'));
+ let cartL=n('pbarrow');
+ let coarseCarts=n('pcoarse');
+ let sandLitres=coarseCarts*cartL;
+ let refSandPerBag=1.218*50/274.1*1000;
+ let mortarYieldPerBag=50/274.1*1000;
+ let batchYield=refSandPerBag>0?mortarYieldPerBag*(sandLitres/refSandPerBag):0;
+ let thicknessM=n('pthick')/100;
+ let loss=1+n('pper2')/100;
+ let coveragePerBatch=thicknessM>0?batchYield/1000/thicknessM/loss:0;
+ let batches=coveragePerBatch>0?Math.ceil(plasterArea/coveragePerBatch):0;
+ $('parea2').textContent=fmt(plasterArea)+' m²';
+ $('pyield').textContent=fmt(batchYield)+' litros';
+ $('pcoverage').textContent=fmt(coveragePerBatch)+' m²';
+ $('pbatches').textContent=batches.toLocaleString('pt-BR')+' batidas';
+ $('pmortar').textContent=batches.toLocaleString('pt-BR')+' sacos de 50 kg';
+ $('pmedium').textContent=fmt(batches*coarseCarts*cartL/1000)+' m³';
+ $('pbinderresult').textContent=$('pbinder').value;
+}
+
+document.querySelectorAll('input,select').forEach(x=>x.addEventListener('input',calc));
+
+function findNearbyStores(){
+ const status=$('storeStatus');
+ if(!navigator.geolocation){
+  status.textContent='Este navegador não oferece acesso à localização. Informe sua cidade ou bairro abaixo.';
+  return;
+ }
+ status.textContent='Aguardando sua autorização para acessar a localização…';
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const {latitude,longitude}=pos.coords;
+  const q=encodeURIComponent('loja de material de construção');
+  const url=`https://www.google.com/maps/search/${q}/@${latitude},${longitude},14z`;
+  status.textContent='Localização autorizada. Abrindo o mapa com lojas próximas…';
+  window.open(url,'_blank','noopener');
+ },err=>{
+  status.textContent=err.code===1?'Permissão negada. Informe sua cidade ou bairro manualmente.':'Não foi possível obter sua localização. Informe sua cidade ou bairro.';
+ },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+}
+
+function searchStoresByPlace(){
+ const place=$('storePlace').value.trim();
+ const status=$('storeStatus');
+ if(!place){
+  status.textContent='Digite uma cidade ou bairro para fazer a busca.';
+  return;
+ }
+ const q=encodeURIComponent('lojas de material de construção perto de '+place);
+ window.open('https://www.google.com/maps/search/'+q,'_blank','noopener');
+ status.textContent='Abrindo o mapa com lojas de material de construção em '+place+'.';
+}
+
+function resetProject(){
+ document.querySelectorAll('input').forEach(x=>{x.value=x.type==='number'?'0':'';});
+ document.querySelectorAll('select').forEach(x=>{x.selectedIndex=0;});
+ calc();
+}
+resetProject();
+</script>
+</body>
+</html>
